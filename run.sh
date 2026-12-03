@@ -45,6 +45,7 @@ docker run --rm -it \
     --runtime nvidia \
     --privileged \
     --network host \
+    -e VHS_ANALOG_SUPPORT=0 \
     -v "$(pwd)/VHS-Streamer/config.yaml:/app/config.yaml" \
     -v "$(pwd)/VHS-Streamer/mediamtx.yml:/app/mediamtx.yml" \
     -v "$(pwd)/VHS-Streamer/archive:/app/archive" \

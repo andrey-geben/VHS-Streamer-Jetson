@@ -234,7 +234,7 @@
         <div class="form-row"><label>Тип</label>
             <select id="m-type">
                 <option value="ip">IP (RTSP/HTTP)</option>
-                <option value="analog">Аналоговая (USB/карта)</option>
+                {% if analog_support %}<option value="analog">Аналоговая (USB/карта)</option>{% endif %}
             </select></div>
 
         <div id="m-ip-autofill" style="display:none;
@@ -280,8 +280,8 @@
             <input type="text" id="m-source" placeholder="rtsp://... или имя dshow"></div>
         <div class="form-row">
             <label>Индекс захвата</label>
-            <input type="number" id="m-capture-index" placeholder="0" min="0">
-            <span class="muted" style="margin-left:8px">для аналоговой</span>
+            <input type="number" id="m-capture-index" placeholder="0" min="0" {% if not analog_support %}style="display:none"{% endif %}>
+            <span class="muted" style="margin-left:8px" {% if not analog_support %}hidden{% endif %}>для аналоговой</span>
         </div>
         <div class="form-row"><label>Транспорт (для IP)</label>
             <select id="m-transport">

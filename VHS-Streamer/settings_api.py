@@ -17,6 +17,7 @@ API управления конфигурацией + страница наст�
 from typing import List, Optional, Set, Tuple
 import copy
 import logging
+import os
 import platform
 import re
 import secrets
@@ -31,6 +32,9 @@ logger = logging.getLogger(__name__)
 IS_WINDOWS = platform.system() == 'Windows'
 IS_LINUX = platform.system() == 'Linux'
 settings_bp = Blueprint('settings', __name__)
+ANALOG_SUPPORT = os.environ.get('VHS_ANALOG_SUPPORT', '1') not in (
+    '0', 'false', 'False', 'no', 'off',
+)
 
 def _state():
     return {'cameras': current_app.config['CAMERAS'], 'recorders': current_app.config['RECORDERS'], 'config': current_app.config['VHS_CONFIG'], 'config_path': Path(current_app.config['CONFIG_PATH'])}
@@ -92,6 +96,8 @@ def _validate_camera(payload: dict) -> Tuple[bool, str]:
             return (False, f"Поле '{field}' обязательно")
     if payload['type'] not in ('ip', 'analog'):
         return (False, "type должен быть 'ip' или 'analog'")
+    if payload['type'] == 'analog' and not ANALOG_SUPPORT:
+        return (False, 'Аналоговый захват отключён в этой сборке (VHS_ANALOG_SUPPORT=0)')
     if not re.fullmatch('[A-Za-z0-9_\\-]+', str(payload['id'])):
         return (False, "id может содержать только буквы, цифры, '_' и '-'")
     if payload['type'] == 'analog':
@@ -115,6 +121,8 @@ def _build_camera_cfg_from_payload(payload: dict, cam_id: str) -> Tuple[dict, st
     Возвращает (cfg, error_message). При ошибке cfg пустой.
     """
     ctype = payload['type']
+    if ctype == 'analog' and not ANALOG_SUPPORT:
+        return ({}, 'Аналоговый захват отключён в этой сборке (VHS_ANALOG_SUPPORT=0)')
     raw_source = payload['source']
     if ctype == 'analog':
         source, err = _normalize_analog_source(raw_source, cam_id)
@@ -153,7 +161,7 @@ def _build_camera_cfg_from_payload(payload: dict, cam_id: str) -> Tuple[dict, st
 @settings_bp.route('/settings')
 @login_required
 def settings_page():
-    return render_template('settings.html', user=g.user)
+    return render_template('settings.html', user=g.user, analog_support=ANALOG_SUPPORT)
 
 @settings_bp.route('/api/config', methods=['GET'])
 @login_required

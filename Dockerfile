@@ -7,6 +7,9 @@
 # =====================================================================
 FROM nvcr.io/nvidia/l4t-ml:r32.7.1-py3
 
+# Jetson-узлы работают только с IP-камерами, без локального аналогового захвата.
+ENV VHS_ANALOG_SUPPORT=0
+
 # ---------- Системные зависимости ----------
 RUN apt-get update && apt-get install -y --no-install-recommends \
     # FFmpeg (с поддержкой Jetson-энкодеров через GStreamer/V4L2)

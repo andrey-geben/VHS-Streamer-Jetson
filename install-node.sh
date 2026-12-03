@@ -35,6 +35,7 @@ docker run -d \
   --name "$NAME" \
   --restart unless-stopped \
   --network host \
+  -e VHS_ANALOG_SUPPORT=0 \
   "${RUNTIME_ARGS[@]}" \
   -v "$CONFIG_DIR/config.yaml:/app/config.yaml" \
   -v "$CONFIG_DIR/mediamtx.yml:/app/mediamtx.yml" \

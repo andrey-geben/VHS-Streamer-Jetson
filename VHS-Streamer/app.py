@@ -3,6 +3,7 @@ VHS-Streamer — главный сервер.
 """
 from typing import Dict, Optional
 import logging
+import os
 import platform
 import sys
 import time
@@ -85,6 +86,11 @@ except Exception as e:
 loopback_urls: Dict[str, str] = {}
 if mediamtx:
     for cam_cfg in cameras_cfg:
+        if (
+            str(cam_cfg.get('type') or '').lower() == 'analog'
+            and os.environ.get('VHS_ANALOG_SUPPORT', '1') in ('0', 'false', 'False', 'no', 'off')
+        ):
+            continue
         cam_id = cam_cfg.get('id')
         raw_name = raw_path_name(cam_id)
         fake_cam = SimpleNamespace(id=cam_id, type=cam_cfg.get('type', 'ip'), source=cam_cfg['source'], fps=cam_cfg.get('fps', 25), audio=cam_cfg.get('audio', False))
@@ -126,6 +132,12 @@ cameras: Dict[str, Camera] = {}
 recorders: Dict[str, Recorder] = {}
 for cam_cfg in cameras_cfg:
     try:
+        if (
+            str(cam_cfg.get('type') or '').lower() == 'analog'
+            and os.environ.get('VHS_ANALOG_SUPPORT', '1') in ('0', 'false', 'False', 'no', 'off')
+        ):
+            logger.warning('[%s] Аналоговая камера пропущена: VHS_ANALOG_SUPPORT=0', cam_cfg.get('id'))
+            continue
         cfg = dict(cam_cfg)
         if cam_cfg['id'] in loopback_urls:
             cfg['preview_source'] = loopback_urls[cam_cfg['id']]
