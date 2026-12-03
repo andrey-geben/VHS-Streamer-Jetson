@@ -3,6 +3,7 @@
 __pycache__/
 *.log
 *.pid
+provisioning_bundle.tar.gz
 VHS-Streamer/auto.key
 VHS-Streamer/logs/
 VHS-Streamer/archive/
