@@ -1,0 +1,13 @@
+# Исключаем из контекста сборки
+VHS-Streamer/.venv/
+VHS-Streamer/__pycache__/
+VHS-Streamer/*.pyc
+VHS-Streamer/dist/
+VHS-Streamer/build/
+VHS-Streamer/logs/
+VHS-Streamer/archive/
+VHS-Streamer/bin/
+VHS-Streamer/*.log
+VHS-Streamer/run.pid
+run.sh
+build.sh

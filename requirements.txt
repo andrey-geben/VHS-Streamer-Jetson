@@ -1,0 +1,23 @@
+# =====================================================================
+#  VHS-Streamer — зависимости для NVIDIA Jetson (Python 3.6)
+# =====================================================================
+
+# --- Веб-фреймворк ---
+Flask==2.0.3
+Werkzeug==2.0.3
+Jinja2==3.0.3
+itsdangerous==2.0.1
+click==8.0.4
+MarkupSafe==2.0.1
+
+# --- Утилиты ---
+PyYAML==5.4.1
+requests==2.27.1
+
+# --- Системное ---
+psutil==5.9.0
+
+# --- Примечания ---
+# OpenCV, NumPy и Pillow устанавливаются через apt в Dockerfile
+# (python3-opencv, python3-numpy, python3-pil), т.к. на aarch64
+# готовых wheel для них в pip нет.

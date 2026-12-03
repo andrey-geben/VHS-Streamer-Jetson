@@ -1,0 +1,12 @@
+.idea/
+*.pyc
+__pycache__/
+*.log
+*.pid
+VHS-Streamer/auto.key
+VHS-Streamer/logs/
+VHS-Streamer/archive/
+VHS-Streamer/config.yaml
+VHS-Streamer/events.db
+VHS-Streamer/tv.db
+VHS-Streamer/provisioning.db

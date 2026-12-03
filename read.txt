@@ -1,0 +1,19 @@
+Когда появится аппарат — чек-лист
+1. Проверить, что Python 3.6 действительно в базовом образе:
+
+bash
+docker run --rm nvcr.io/nvidia/l4t-ml:r32.7.1-py3 python3 --version
+2. Собрать образ:
+
+bash
+cd ~/VHS-Streamer-Jetson
+./build.sh
+3. Запустить:
+
+bash
+./run.sh
+4. Если упадёт — сохранить лог:
+
+bash
+docker logs vhs-streamer > /tmp/vhs-error.log 2>&1
+И прислать мне — разберёмся.
