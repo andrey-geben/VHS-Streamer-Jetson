@@ -487,3 +487,92 @@ def api_camera_autofill():
     if not url:
         return (jsonify({'error': 'Не удалось сгенерировать URL'}), 400)
     return jsonify({'url': url})
+
+
+@settings_bp.route('/api/onvif/discover', methods=['POST'])
+@admin_required
+def api_onvif_discover():
+    """WS-Discovery ONVIF-камер в локальной сети."""
+    payload = request.get_json(silent=True) or {}
+    try:
+        timeout = float(payload.get('timeout', 4.0))
+    except (TypeError, ValueError):
+        timeout = 4.0
+    timeout = max(1.0, min(timeout, 15.0))
+    try:
+        from onvif_client import discover_devices
+        devices = discover_devices(timeout=timeout)
+    except Exception as exc:
+        logger.exception('ONVIF discovery failed')
+        return jsonify({'error': 'ONVIF discovery failed: %s' % exc}), 500
+    return jsonify({'ok': True, 'count': len(devices), 'devices': devices})
+
+
+@settings_bp.route('/api/onvif/probe', methods=['POST'])
+@admin_required
+def api_onvif_probe():
+    """Возвращает профили и RTSP-адреса ONVIF-камеры."""
+    payload = request.get_json(silent=True) or {}
+    endpoint = (payload.get('endpoint') or '').strip()
+    username = (payload.get('username') or '').strip()
+    password = (payload.get('password') or '').strip()
+    if not endpoint:
+        return jsonify({'error': 'Не указан endpoint'}), 400
+    try:
+        from onvif_client import get_rtsp_urls
+        result = get_rtsp_urls(endpoint, username, password)
+    except Exception as exc:
+        logger.exception('ONVIF probe failed')
+        return jsonify({'error': 'Ошибка подключения: %s' % exc}), 500
+    if not result.get('ok'):
+        return jsonify({'error': result.get('error') or 'Не удалось получить профили'}), 400
+    return jsonify(result)
+
+
+@settings_bp.route('/api/onvif/add_camera', methods=['POST'])
+@admin_required
+def api_onvif_add_camera():
+    """Создаёт IP-камеру из выбранного ONVIF-профиля."""
+    st = _state()
+    payload = request.get_json(silent=True) or {}
+    cam_id = (payload.get('id') or '').strip()
+    name = (payload.get('name') or '').strip()
+    rtsp_url = (payload.get('rtsp_url') or '').strip()
+    if not cam_id or not name or not rtsp_url:
+        return jsonify({'error': 'Поля id, name и rtsp_url обязательны'}), 400
+    if cam_id in st['cameras']:
+        return jsonify({'error': "Камера '%s' уже существует" % cam_id}), 409
+    if not re.fullmatch(r'[A-Za-z0-9_\-]+', cam_id):
+        return jsonify({'error': "id может содержать только буквы, цифры, '_' и '-'"}), 400
+    new_cfg = {
+        'id': cam_id,
+        'name': name,
+        'type': 'ip',
+        'source': rtsp_url,
+        'capture_index': None,
+        'fps': 10,
+        'width': 640,
+        'height': 360,
+        'record': False,
+        'archive_path': '',
+        'transport': 'tcp',
+        'open_timeout_ms': 5000,
+        'read_timeout_ms': 5000,
+        'has_audio': None,
+        'audio': False,
+    }
+    loopback_urls = current_app.config.get('LOOPBACK_URLS', {})
+    if cam_id in loopback_urls:
+        new_cfg['preview_source'] = loopback_urls[cam_id]
+    try:
+        cam = Camera(new_cfg)
+        cam.start()
+    except Exception as exc:
+        logger.exception('Ошибка создания ONVIF-камеры')
+        return jsonify({'error': 'Не удалось создать камеру: %s' % exc}), 500
+    st['cameras'][cam_id] = cam
+    st['config'].setdefault('cameras', []).append(new_cfg)
+    _save_config(st['config'], st['config_path'])
+    logger.info('ONVIF: добавлена камера %s (%s)', cam_id, rtsp_url)
+    return jsonify({'ok': True, 'camera': _camera_to_dict(cam)}), 201
+
