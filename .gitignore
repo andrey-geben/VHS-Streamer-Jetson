@@ -11,3 +11,5 @@ VHS-Streamer/config.yaml
 VHS-Streamer/events.db
 VHS-Streamer/tv.db
 VHS-Streamer/provisioning.db
+
+native-streamer.tar.gz

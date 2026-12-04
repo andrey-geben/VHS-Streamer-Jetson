@@ -95,7 +95,7 @@ class Recorder:
             logger.info('[%s] Новый сегмент: %s', self.camera.id, seg_path.name)
             logger.debug('[%s] FFmpeg cmd: %s', self.camera.id, ' '.join(cmd))
             try:
-                self._proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, encoding='utf-8', errors='replace', bufsize=1, creationflags=subprocess.CREATE_NO_WINDOW if IS_WINDOWS else 0)
+                self._proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, universal_newlines=True, encoding='utf-8', errors='replace', bufsize=1, creationflags=subprocess.CREATE_NO_WINDOW if IS_WINDOWS else 0)
             except Exception as e:
                 self.last_error = str(e)
                 logger.error('[%s] Не удалось запустить FFmpeg: %s', self.camera.id, e)

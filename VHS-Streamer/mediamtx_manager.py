@@ -117,7 +117,7 @@ class MediaMTXManager:
         if not self.binary.exists():
             raise FileNotFoundError(f'MediaMTX не найден: {self.binary}')
         logger.info('Запускаю MediaMTX: %s', self.binary)
-        self.process = subprocess.Popen([str(self.binary), str(self.config)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace', bufsize=1)
+        self.process = subprocess.Popen([str(self.binary), str(self.config)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True, encoding='utf-8', errors='replace', bufsize=1)
         self._stdout_thread = threading.Thread(target=self._read_stdout, name='mediamtx-stdout', daemon=True)
         self._stdout_thread.start()
         deadline = time.time() + timeout

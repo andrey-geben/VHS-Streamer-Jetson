@@ -50,17 +50,20 @@ command -v gio >/dev/null 2>&1 && \
 
 cat > /etc/systemd/system/vhs-streamer.service <<'EOF'
 [Unit]
-Description=VHS-Streamer (AIE100)
-After=network-online.target docker.service
+Description=VHS-Streamer (AIE100 native)
+After=network-online.target
 Wants=network-online.target
-Requires=docker.service
 
 [Service]
-Type=oneshot
-RemainAfterExit=yes
-ExecStart=-/usr/bin/docker start vhs-streamer
-ExecStop=-/usr/bin/docker stop vhs-streamer
-TimeoutStartSec=90
+Type=simple
+User=admin
+Group=admin
+WorkingDirectory=/opt/vhs-streamer
+Environment=VHS_ANALOG_SUPPORT=0
+ExecStart=/opt/vhs-streamer/.venv/bin/python app.py
+Restart=always
+RestartSec=5
+TimeoutStopSec=15
 
 [Install]
 WantedBy=multi-user.target

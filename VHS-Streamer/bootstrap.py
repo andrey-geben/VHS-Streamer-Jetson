@@ -95,7 +95,7 @@ def _make_executable(path: Path):
     if IS_WINDOWS:
         return
     st = os.stat(path)
-    os.chmod(path, Union[st.st_mode, stat.S_IXUSR, stat.S_IXGRP, stat.S_IXOTH])
+    os.chmod(path, st.st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
 
 def _download(url: str, dest: Path, description: str='', retries: int=3):
     """

@@ -34,7 +34,7 @@ def _test_codec(codec: str) -> bool:
     """
     cmd = [_ffmpeg_path(), '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc=size=64x64:rate=1', '-t', '1', '-c:v', codec, '-f', 'null', '-']
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=8, encoding='utf-8', errors='replace')
+        r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True, timeout=8, encoding='utf-8', errors='replace')
         if r.returncode != 0:
             err = (r.stderr or '').strip().splitlines()
             logger.info('Кодек %s НЕ работает: %s', codec, err[-1] if err else 'unknown error')

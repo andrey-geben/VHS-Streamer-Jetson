@@ -103,7 +103,7 @@ def collect_ports() -> str:
             cmd = ['netstat', '-ano']
         else:
             cmd = ['netstat', '-tlnp']
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=10, encoding='utf-8', errors='replace')
+        r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True, timeout=10, encoding='utf-8', errors='replace')
         out = (r.stdout or '') + '\n' + (r.stderr or '')
         for line in out.splitlines():
             if any((f':{p}' in line for p in ports)):
@@ -166,7 +166,7 @@ def collect_ffmpeg_devices() -> str:
     else:
         cmd = [str(ffmpeg), '-hide_banner', '-f', 'v4l2', '-list_formats', 'all', '-i', '/dev/video0']
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=20, encoding='utf-8', errors='replace')
+        r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True, timeout=20, encoding='utf-8', errors='replace')
         return (r.stdout or '') + '\n' + (r.stderr or '')
     except Exception as e:
         return f'Ошибка запуска FFmpeg: {e}'

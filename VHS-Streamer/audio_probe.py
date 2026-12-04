@@ -26,7 +26,7 @@ def probe_audio(url: str, timeout: int=10) -> bool:
     ffprobe = _ffprobe_path()
     cmd = [ffprobe, '-rtsp_transport', 'tcp', '-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=codec_type', '-of', 'csv=p=0', '-timeout', str(timeout * 1000000), url]
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout + 5, encoding='utf-8', errors='replace')
+        r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True, timeout=timeout + 5, encoding='utf-8', errors='replace')
         output = (r.stdout or '').strip()
         has_audio = 'audio' in output.lower()
         logger.info('probe_audio %s -> %s (output=%r)', url, has_audio, output[:120])
